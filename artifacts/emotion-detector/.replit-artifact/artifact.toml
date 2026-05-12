@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Facial Emotion Detector"
+version = "1.0.0"
+id = "artifacts/emotion-detector"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22558
+
+[services.development]
+run = "pnpm --filter @workspace/emotion-detector run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/emotion-detector", "run", "build" ]
+publicDir = "artifacts/emotion-detector/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22558"
+BASE_PATH = "/"

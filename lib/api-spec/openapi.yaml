@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Facial Emotion Detection API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: emotion
+    description: Emotion detection operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /emotion/detect:
+    post:
+      operationId: detectEmotion
+      tags: [emotion]
+      summary: Detect emotions in an image
+      description: Analyze facial emotions in the uploaded image using DeepFace
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Image file to analyze
+              required:
+                - image
+      responses:
+        "200":
+          description: Emotion detection results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmotionDetectionResult"
+        "400":
+          description: Invalid input or no face detected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /emotion/detect-base64:
+    post:
+      operationId: detectEmotionBase64
+      tags: [emotion]
+      summary: Detect emotions from base64 image
+      description: Analyze facial emotions from a base64-encoded image (for webcam frames)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Base64ImageRequest"
+      responses:
+        "200":
+          description: Emotion detection results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmotionDetectionResult"
+        "400":
+          description: Invalid input or no face detected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    EmotionScore:
+      type: object
+      properties:
+        angry:
+          type: number
+        disgust:
+          type: number
+        fear:
+          type: number
+        happy:
+          type: number
+        sad:
+          type: number
+        surprise:
+          type: number
+        neutral:
+          type: number
+      required:
+        - angry
+        - disgust
+        - fear
+        - happy
+        - sad
+        - surprise
+        - neutral
+    FaceResult:
+      type: object
+      properties:
+        dominant_emotion:
+          type: string
+          description: The most prominent detected emotion
+        emotion_scores:
+          $ref: "#/components/schemas/EmotionScore"
+        region:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+            w:
+              type: number
+            h:
+              type: number
+          required:
+            - x
+            - y
+            - w
+            - h
+        confidence:
+          type: number
+          description: Confidence score for the dominant emotion (0-100)
+      required:
+        - dominant_emotion
+        - emotion_scores
+        - region
+        - confidence
+    EmotionDetectionResult:
+      type: object
+      properties:
+        faces:
+          type: array
+          items:
+            $ref: "#/components/schemas/FaceResult"
+        face_count:
+          type: number
+          description: Number of faces detected
+        processing_time_ms:
+          type: number
+          description: Time taken to process the image in milliseconds
+      required:
+        - faces
+        - face_count
+        - processing_time_ms
+    Base64ImageRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          description: Base64-encoded image data (with or without data URI prefix)
+      required:
+        - image
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
